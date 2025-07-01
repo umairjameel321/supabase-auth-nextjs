@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Footer from "@/components/Footer";
 
 
 const geistSans = Geist({
@@ -33,6 +34,7 @@ export default function RootLayout({
         <div className="mx-auto max-w-screen-lg h-screen flex flex-col">
           <Navbar />
           <div className="flex-grow">{children}</div>
+          <Footer />
         </div>
       </body>
     </html>

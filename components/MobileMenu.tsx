@@ -20,10 +20,10 @@ export default function MobileMenu({ user }: { user: User | null }) {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-md py-2 z-50">
           <Link href="/" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Home</Link>
-          <Link href="/" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Find Work</Link>
-          <Link href="/" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Post a Job</Link>
-          <Link href="/" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Resources</Link>
-          <Link href="/private" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">My Account</Link>
+          <Link href="/findwork" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Find Work</Link>
+          <Link href="/Post_Job" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Post a Job</Link>
+          <Link href="/compnayRegister" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Register</Link>
+          <Link href="/homepagewithoutlogin" className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">Home 1</Link>
 
           {!user ? (
             <Link href="/login" className="block px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded mx-2 text-center mt-2">
