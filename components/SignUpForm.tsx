@@ -15,7 +15,10 @@ const SignUpForm = () => {
     setError(null);
 
     const formData = new FormData(event.currentTarget);
+    console.log(formData, " data of new user formData")
+
     const result =await signUp(formData);
+    console.log(result, " data of new user")
 
     if (result.status === "success") {
       router.push("/login");
@@ -64,6 +67,10 @@ const SignUpForm = () => {
             className="mt-1 w-full px-4 p-2  h-10 rounded-md border border-gray-200 bg-white text-sm text-gray-700"
           />
         </div>
+        {/* <div>
+          <input type="hidden" name="role" value="user" />
+
+        </div> */}
         <div className="mt-4">
           <AuthButton type="Sign up" loading={loading} />
         </div>

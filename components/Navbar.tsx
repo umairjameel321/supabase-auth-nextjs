@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import Logout from "./Logout";
+import router from "next/router";
 
 const Navbar = () => {
   const [user, setUser] = useState<any>(null);
@@ -34,14 +35,19 @@ const Navbar = () => {
               />
             </svg>
           </div>
-          <h2 className="text-lg font-bold tracking-tight">RecruiterApp</h2>
+          <h2
+            className="text-lg font-bold tracking-tight cursor-pointer"
+            onClick={() => router.push("/")}
+          >
+            RecruiterApp
+          </h2>
         </div>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
           <Link className="text-sm text-[#181511] font-medium" href="/home">Edit</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/findwork">Find Work</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/Post_Job">Post a Job</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/user/findwork">Find Work</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/company/post_job">Post a Job</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/compnayRegister">Register</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/private">My Account</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/homepagewithoutlogin">Home-Page_1</Link>

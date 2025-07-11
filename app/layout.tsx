@@ -31,10 +31,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="mx-auto max-w-screen-lg h-screen flex flex-col">
-          <Navbar />
+        <div className="mx-auto max-w-screen-lg flex flex-col">
+          {/* <Navbar /> */}
           <div className="flex-grow">{children}</div>
-          <Footer />
+          {/* <Footer /> */}
         </div>
       </body>
     </html>

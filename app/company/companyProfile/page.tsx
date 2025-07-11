@@ -16,6 +16,16 @@ export default function CompanyProfilePage() {
     const fetchCompanyData = async () => {
       const supabase = createClient();
       const { data: userData } = await supabase.auth.getUser();
+      const companyId = userData?.user?.user_metadata?.company_id;
+
+      if (!userData?.user) {
+        console.warn("No user data found.");
+        return;
+      }
+      if (!companyId) {
+      console.warn("No company_id in user metadata.");
+      return;
+  } 
 
       if (userData?.user) {
         setUser(userData.user);
@@ -23,7 +33,7 @@ export default function CompanyProfilePage() {
         const { data: company, error: companyError } = await supabase
           .from('company_profile')
           .select('*')
-          .eq('email', "kaala@gmsil.com") // <-- replace with dynamic email if needed
+          .eq('id', companyId) // <-- replace with dynamic email if needed
           .single();
 
         if (!companyError && company) {
@@ -61,7 +71,7 @@ export default function CompanyProfilePage() {
     };
 
     fetchCompanyData();
-  }, []);
+  }, []);
 
   const handleApply = async (jobId: number) => {
     if (!candidateId) {
@@ -120,11 +130,10 @@ export default function CompanyProfilePage() {
                   <button
                     onClick={() => handleApply(job.id)}
                     disabled={appliedJobIds.includes(job.id)}
-                    className={`flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-full h-8 px-4 flex-row-reverse ${
-                      appliedJobIds.includes(job.id)
+                    className={`flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-full h-8 px-4 flex-row-reverse ${appliedJobIds.includes(job.id)
                         ? 'bg-gray-300 text-gray-700 cursor-default'
                         : 'bg-[#f4f3f1] text-[#171512] cursor-pointer'
-                    } text-sm font-medium leading-normal w-fit`}
+                      } text-sm font-medium leading-normal w-fit`}
                   >
                     <span className="truncate">
                       {appliedJobIds.includes(job.id) ? 'Applied' : 'Apply'}
@@ -182,11 +191,10 @@ export default function CompanyProfilePage() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab as 'about' | 'jobs' | 'people')}
-                className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-4 ${
-                  activeTab === tab
+                className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-4 ${activeTab === tab
                     ? 'border-b-[#171512] text-[#171512]'
                     : 'border-b-transparent text-[#827968]'
-                }`}
+                  }`}
               >
                 <p className="text-sm font-bold leading-normal tracking-[0.015em] capitalize">
                   {tab}

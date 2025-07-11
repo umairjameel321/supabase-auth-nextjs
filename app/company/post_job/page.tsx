@@ -29,25 +29,36 @@ export default function PostJobPage() {
   useEffect(() => {
     const fetchCompanyData = async () => {
       const { data: userData } = await supabase.auth.getUser();
+      const companyId = userData?.user?.user_metadata?.company_id;
 
-      if (userData?.user) {
-        // data = company data
-        
-        const { data, error } = await supabase
-          .from('company_profile')
-          .select('*')
-          .eq('email', "kaala@gmsil.com") // replace with userData.user.email later
-          .single();
-
-        if (!error && data) {
-          setCompanyData(data);
-          console.log(data, "company data")
-        }
+      if (!companyId) {
+        console.warn("No company_id found in user metadata.");
+        return;
       }
+
+      console.log(companyId, "company id");
+      const { data, error } = await supabase
+        .from('company_profile')
+        .select('*')
+        .eq('id', companyId)
+        .single();
+
+      if (!error && data) {
+        setCompanyData(data);
+        console.log(data, "Company data loaded using company_id");
+      } else {
+        console.error('Company not found for ID:', companyId);
+      }
+
+
+
     };
 
     fetchCompanyData();
   }, []);
+
+  console.log(companyData, "company data 1")
+
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -72,7 +83,7 @@ export default function PostJobPage() {
     form.experience &&
     form.location &&
     form.salary &&
-    
+
     form.skills.length > 0;
 
   const handleSubmit = async () => {
@@ -101,7 +112,7 @@ export default function PostJobPage() {
       console.error(error);
     } else {
       alert('Job posted successfully!');
-      router.push('/companyProfile');
+      router.push('/company/companyProfile');
     }
   };
 
@@ -165,9 +176,8 @@ export default function PostJobPage() {
           <button
             onClick={handleSubmit}
             disabled={!allFieldsFilled}
-            className={`flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-xl h-10 px-4 ${
-              allFieldsFilled ? 'bg-[#ecdcbf] cursor-pointer' : 'bg-gray-300 cursor-not-allowed'
-            } text-[#171512] text-sm font-bold leading-normal tracking-[0.015em]`}
+            className={`flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-xl h-10 px-4 ${allFieldsFilled ? 'bg-[#ecdcbf] cursor-pointer' : 'bg-gray-300 cursor-not-allowed'
+              } text-[#171512] text-sm font-bold leading-normal tracking-[0.015em]`}
           >
             <span className="truncate">Post Job</span>
           </button>

@@ -3,9 +3,9 @@ import React from "react";
 
 const Footer = async () => {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await (await supabase).auth.getUser();
+  // const {
+  //   data: { user },
+  // } = await (await supabase).auth.getUser();
 
   return (
     <footer className="pt-5 pb-4 bg-light border-top">
@@ -15,7 +15,7 @@ const Footer = async () => {
           <div className="col-12 col-md-6 col-lg-4">
             <div className="footer-logo mb-3">
               <a href="/">
-                <img src="assets/img/logo.png" className="img-fluid mb-2" alt="Logo" />
+                <img src="/assets/img/logo.svg" className="img-fluid mb-2" alt="Logo" />
               </a>
             </div>
             <ul className="list-unstyled text-muted small">
@@ -66,21 +66,23 @@ const Footer = async () => {
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* For Employers */}
           <div className="col-12 col-lg-4">
-            <h5 className="text-dark fw-bold mb-3">Newsletter</h5>
-            <p className="text-muted small">Subscribe to get our latest updates and job alerts.</p>
-            <form className="d-flex">
-              <input
-                type="email"
-                className="form-control rounded-start"
-                placeholder="Your email*"
-                required
-              />
-              <button className="btn btn-primary rounded-end" type="submit">
-                <i className="flaticon-send" />
-              </button>
-            </form>
+            <h5 className="text-dark fw-bold mb-3">For Employers</h5>
+            <p className="text-muted small mb-3">Looking to hire? Post your jobs and find the best candidates.</p>
+            <div className="d-grid gap-2">
+              <a href="/company/companyRegister" className="btn btn-primary">
+                <i className="bx bx-briefcase me-2"></i>
+                Register Your Company
+              </a>
+              <a href="/company/post_job" className="btn btn-outline-primary">
+                <i className="bx bx-plus me-2"></i>
+                Post a Job
+              </a>
+            </div>
+            <div className="mt-3">
+              <small className="text-muted">Join 8,000+ employers already using RecruiterApp</small>
+            </div>
           </div>
         </div>
 
@@ -92,4 +94,4 @@ const Footer = async () => {
   );
 };
 
-export default Footer;
+export default Footer;
