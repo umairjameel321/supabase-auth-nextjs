@@ -45,12 +45,12 @@ const Navbar = () => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <Link className="text-sm text-[#181511] font-medium" href="/home">Edit</Link>
+          {/* <Link className="text-sm text-[#181511] font-medium" href="/home">Edit</Link> */}
           <Link className="text-sm text-[#181511] font-medium" href="/user/findwork">Find Work</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/company/post_job">Post a Job</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/compnayRegister">Register</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/private">My Account</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/homepagewithoutlogin">Home-Page_1</Link>
+          {/* <Link className="text-sm text-[#181511] font-medium" href="/company/post_job">Post a Job</Link> */}
+          <Link className="text-sm text-[#181511] font-medium" href="/company/companyRegister">Register</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/private">About Us</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/homepagewithoutlogin">Contact Us</Link>
         </div>
 
         {/* Search + Auth */}

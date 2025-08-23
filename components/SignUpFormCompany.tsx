@@ -3,9 +3,9 @@ import React, { useState } from "react";
 import AuthButton from "./AuthButton";
 import { Result } from "postcss";
 import { useRouter } from "next/navigation";
-import { signUpCompany } from "@/actions/auth"; 
+import { signUp, signUpCompany } from "@/actions/auth"; 
 
-const SignUpForm = () => {
+const SignUpFormCompany = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const router = useRouter();
@@ -67,10 +67,10 @@ const SignUpForm = () => {
             className="mt-1 w-full px-4 p-2  h-10 rounded-md border border-gray-200 bg-white text-sm text-gray-700"
           />
         </div>
-        {/* <div>
+        <div>
           <input type="hidden" name="role" value="company" />
 
-        </div> */}
+        </div>
         <div className="mt-4">
           <AuthButton type="Sign up" loading={loading} />
         </div>
@@ -80,5 +80,5 @@ const SignUpForm = () => {
   );
 };
 
-export default SignUpForm;
+export default SignUpFormCompany;
 

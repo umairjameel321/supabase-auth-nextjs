@@ -70,16 +70,19 @@ const Footer = async () => {
           <div className="col-12 col-lg-4">
             <h5 className="text-dark fw-bold mb-3">For Employers</h5>
             <p className="text-muted small mb-3">Looking to hire? Post your jobs and find the best candidates.</p>
-            <div className="d-grid gap-2">
+            <div className="d-flex gap-2">
               <a href="/company/companyRegister" className="btn btn-primary">
                 <i className="bx bx-briefcase me-2"></i>
-                Register Your Company
+                Company Register
               </a>
-              <a href="/company/post_job" className="btn btn-outline-primary">
-                <i className="bx bx-plus me-2"></i>
-                Post a Job
+              <a href="/company/companyLogin" className="btn btn-outline-primary">
+                <i className="bx bx-log-in me-2"></i>
+                Company Login
               </a>
             </div>
+
+
+
             <div className="mt-3">
               <small className="text-muted">Join 8,000+ employers already using RecruiterApp</small>
             </div>

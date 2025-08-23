@@ -67,10 +67,10 @@ const SignUpForm = () => {
             className="mt-1 w-full px-4 p-2  h-10 rounded-md border border-gray-200 bg-white text-sm text-gray-700"
           />
         </div>
-        {/* <div>
+        <div>
           <input type="hidden" name="role" value="user" />
 
-        </div> */}
+        </div>
         <div className="mt-4">
           <AuthButton type="Sign up" loading={loading} />
         </div>
