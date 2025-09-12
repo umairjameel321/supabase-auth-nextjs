@@ -3,26 +3,14 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
-import Image from "next/image";
-
+import EditProfileModal from "@/components/EditProfileModal";
 
 export default function CandidateForm() {
   const [user, setUser] = useState<User | null>(null);
-   const [name, setName] = useState("");
-//   const [form, setForm] = useState({
-//     name: "",
-//     address: "",
-//     skills: "",
-//     previous_job: "",
-//     current_salary: "",
-//     expected_salary: "",
-//     profile_pic: null as File | null,
-//     pan_card: null as File | null,
-//     aadhar_card: null as File | null,
-//   });
+  const [personalDetails, setPersonalDetails] = useState<any>(null);
+  const [openModal, setOpenModal] = useState(false);
 
-
-   useEffect(() => {
+  useEffect(() => {
     const fetchData = async () => {
       const supabase = createClient();
       const { data: userData } = await supabase.auth.getUser();
@@ -30,23 +18,15 @@ export default function CandidateForm() {
       if (userData?.user) {
         setUser(userData.user);
 
+        // fetch candidates table
         const { data, error } = await supabase
           .from("candidates")
-          .select("*") 
-          .eq("email", userData.user.email)
+          .select("*")
+          .eq("id", userData.user.id)
           .single();
 
         if (!error && data) {
-           setName(data.name || "");
-        //   setForm((prev) => ({
-        //     ...prev,
-        //     name: data.name || "",
-        //     address: data.address || "",
-        //     skills: data.skills || "",
-        //     previous_job: data.previous_job || "",
-        //     current_salary: data.current_salary?.toString() || "",
-        //     expected_salary: data.expected_salary?.toString() || "",
-        //   }));
+          setPersonalDetails(data);
         }
       }
     };
@@ -54,511 +34,278 @@ export default function CandidateForm() {
     fetchData();
   }, []);
 
-  
+  return (
+    <div className="relative flex min-h-screen flex-col bg-white">
+      <div className="layout-container flex h-full grow flex-col">
+        {/* Profile Section */}
+        <div className="px-40 flex flex-1 justify-center py-5">
+          <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <div className="flex flex-wrap justify-between gap-3 p-4">
+              <p className="text-[#111418] text-[32px] font-bold">My Profile</p>
+            </div>
 
-  
+            {/* Personal Info */}
+            <h2 className="text-[#111418] text-[22px] font-bold px-4 pb-3 pt-5">
+              Personal Information
+            </h2>
+            <div className="p-4 grid grid-cols-2">
+              <InfoField label="Full Name" value={personalDetails?.name} />
+              <InfoField
+                label="Email"
+                value={personalDetails?.email || user?.email}
+              />
+              <InfoField label="Phone Number" value={personalDetails?.phone} />
+              <InfoField label="Address" value={personalDetails?.address} />
+              <InfoField label="City" value={personalDetails?.city} />
+              <InfoField label="State" value={personalDetails?.state} />
+              <InfoField label="Date of Birth" value={personalDetails?.dob} />
+              <InfoField
+                label="Current Salary"
+                value={personalDetails?.currentSalary}
+              />
+              <InfoField
+                label="Expected Salary"
+                value={personalDetails?.expectedSalary}
+              />
+              <InfoField label="Skills" value={personalDetails?.skills} />
+            </div>
 
+            <div className="flex px-4 py-3 justify-end">
+              <button
+                className="flex min-w-[84px] h-10 px-4 rounded-lg bg-[#f0f2f5] text-sm font-bold text-[#111418]"
+                onClick={() => setOpenModal(true)}
+              >
+                Edit Profile
+              </button>
+            </div>
 
- 
+            {/* Work Experience Section */}
+            {user?.id && <WorkExperienceSection userId={user.id} />}
+          </div>
+        </div>
+      </div>
+
+      {/* Modal */}
+      {openModal && (
+        <EditProfileModal
+          data={personalDetails}
+          email={user?.email}
+          onClose={() => setOpenModal(false)}
+          onSaved={(updated) => setPersonalDetails(updated)}
+        />
+      )}
+    </div>
+  );
+}
+
+function InfoField({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex flex-col gap-1 border-t border-[#dbe0e6] py-4 pr-2">
+      <p className="text-[#60758a] text-sm">{label}</p>
+      <p className="text-[#111418] text-sm">{value || "Not Provided"}</p>
+    </div>
+  );
+}
+
+/* -------------------------
+   Work Experience Section
+-------------------------- */
+function WorkExperienceSection({ userId }: { userId: string }) {
+  const supabase = createClient();
+  const [workExp, setWorkExp] = useState<any[]>([]);
+  const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    if (userId) fetchWorkExp();
+  }, [userId]);
+
+  const fetchWorkExp = async () => {
+    const { data, error } = await supabase
+      .from("work_exp")
+      .select("*")
+      .eq("candidate_id", userId) // ✅ user_id ke basis pe fetch
+      // .order("start_date", { ascending: false });
+      console.log(data, "fetched workig data")
+
+    if (!error) setWorkExp(data || []);
+  };
+
+  const handleSaved = () => {
+    setShowModal(false);
+    fetchWorkExp();
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("work_exp").delete().eq("id", id);
+    if (!error) {
+      fetchWorkExp();
+    }
+  };
 
   return (
-    <>
-  <div className="page-title-area two three">
-    <div className="d-table">
-      <div className="d-table-cell">
-        <div className="container">
-          <div className="row align-items-end">
-            <div className="col-lg-8">
-              <div className="left two">
-                <img src="/profile.jpg" alt="Details" width="210" height="210"  />
-    
-                <h2>{name}</h2>
-                <ul>
-                  <li>
-                    <i className="bx bx-box" />
-                    UX/UI Designer
-                  </li>
-                  <li>
-                    <i className="bx bx-phone-call" />
-                    {/* <a href={+567908234875}>+567 908 234 875</a> */}
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div className="col-lg-4">
-              <div className="right">
-                <ul>
-                  <li>
-                    <a href="#">
-                      <i className="bx bx-heart" />
-                      Save
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#">
-                      <i className="bx bx-share-alt" />
-                      Share
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#">
-                      <i className="bx bxs-report" />
-                      Report
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="mt-8 px-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-[#111418] text-[22px] font-bold">Work Experience</h2>
+        <button
+          onClick={() => setShowModal(true)}
+          className="px-3 py-1 bg-blue-600 text-white rounded-md text-sm"
+        >
+          + Add
+        </button>
       </div>
-    </div>
-  </div>
-  {/* End Page Title */}
-  {/* Candidate Details */}
-  <div className="person-details-area ptb-100">
-    <div className="container">
-      <div className="row">
-        <div className="col-lg-8">
-          <div className="details-item">
-            <div className="profile">
-              <h3>My Profile</h3>
-              <p>
-                Lorem Ipsum is simply dummy text of the printing and typesetting
-                industry. Lorem Ipsum has been the industry's standard dummy
-                text ever since the 1500s, when an unknown printer took a galley
-                of type and scrambled it to make a type specimen book.
-              </p>
-              <p>
-                It is a long established fact that a reader will be distracted
-                by the readable content of a page when looking at its layout.
-                The point of using Lorem Ipsum is that it has a more-or-less
-                normal distribution of letters, as opposed to using 'Content
-                here, content here', making it look like readable English. Many
-                desktop publishing packages and web page editors now use Lorem
-                Ipsum as their default model text, and a search.
-              </p>
-            </div>
-            <div className="work bottom-item">
-              <h3>Work Experience</h3>
-              <ul>
-                <li>
-                  
-                  Path Technologies, Washington, DC, USA
-                </li>
-                <li>
-                  <span>04/2011 - 01/2012</span>
-                </li>
-              </ul>
-              <h4>Senior Software Engineer</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            <div className="work bottom-item">
-              <ul>
-                <li>
-                  
-                  University Of Maryland
-                </li>
-                <li>
-                  <span>03/2014 - 03/2016</span>
-                </li>
-              </ul>
-              <h4>Professor</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            <div className="work bottom-item bottom-item-last">
-              <ul>
-                <li>
-                  
-                  3s Software Bangladesh
-                </li>
-                <li>
-                  <span>02/2015 - 02/2018</span>
-                </li>
-              </ul>
-              <h4>John Hopkins, Bangladesh</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            <div className="work bottom-item">
-              <h3>Education</h3>
-              <ul>
-                <li>
-                  
-                  Path Technologies, Washington, DC, USA
-                </li>
-              </ul>
-              <h4>MBA (2018-2019)</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            <div className="work bottom-item">
-              <ul>
-                <li>
-                  
-                  School of Design at University of Michigan
-                </li>
-              </ul>
-              <h4>BBA (2010-2014)</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            <div className="work bottom-item bottom-item-last">
-              <ul>
-                <li>
-                  
-                  Design at Institute of Technology &amp; Marketing
-                </li>
-              </ul>
-              <h4>Section UX &amp; UI design (2014 - 2018)</h4>
-              <p>
-                There are many variations of passages of Lorem Ipsum available,
-                but the majority have suffered alteration in some form, by
-                injected humour, or randomised words which don't look even
-                slightly believable. If you are going to use a passage of Lorem
-                Ipsum, you need to be sure there isn't anything embarrassing
-                hidden in the middle of text.
-              </p>
-            </div>
-            {/* <div className="skills">
-              <h3>Skills</h3>
-              <div className="skill-wrap">
-                <div className="skill">
-                  <h3>HTML/CSS</h3>
-                  <div className="skill-bar skill1 animate_slideInLeft animate_animated">
-                    <span className="skill-count1">56%</span>
-                  </div>
-                </div>
-                <div className="skill">
-                  <h3>WORDPRESS</h3>
-                  <div className="skill-bar skill2 animate_slideInLeft animate_animated">
-                    <span className="skill-count2">80%</span>
-                  </div>
-                </div>
-                <div className="skill">
-                  <h3>PHOTOSHOP</h3>
-                  <div className="skill-bar skill3 animate_slideInLeft animate_animated">
-                    <span className="skill-count3">90%</span>
-                  </div>
-                </div>
-                <div className="skill">
-                  <h3>PHP</h3>
-                  <div className="skill-bar skill4 animate_slideInLeft animate_animated">
-                    <span className="skill-count4">70%</span>
-                  </div>
-                </div>
-                <div className="skill">
-                  <h3>TEAM MANAGEMENT</h3>
-                  <div className="skill-bar skill5 animate_slideInLeft animate_animated">
-                    <span className="skill-count5">80%</span>
-                  </div>
-                </div>
-                <div className="skill">
-                  <h3>SERVICE OF QUALITY</h3>
-                  <div className="skill-bar skill6 animate_slideInLeft animate_animated">
-                    <span className="skill-count6">90%</span>
-                  </div>
-                </div>
-              </div>
-            </div> */}
-            {/* <div className="portfolio">
-              <h3>Portfolio</h3>
-              <div className="row">
-                <div className="col-lg-4">
-                  <div className="img">
-                    <img src="assets/img/portfolio1.jpg" alt="Portfolio" />
-                  </div>
-                </div>
-                <div className="col-lg-4">
-                  <div className="img">
-                    <img src="assets/img/portfolio2.jpg" alt="Portfolio" />
-                  </div>
-                </div>
-                <div className="col-lg-4">
-                  <div className="img">
-                    <img src="assets/img/portfolio3.jpg" alt="Portfolio" />
-                  </div>
-                </div>
-              </div>
-            </div> */}
-            {/* <div className="client">
-              <img
-                src="assets/img/candidate-details-client1.png"
-                alt="Candidate Details"
-              />
-              <h3>Devit Killer</h3>
-              <span>January 12, 2024</span>
-              <p>
-                Software hack from an initial feasibility study, continuing
-                through l implna business you have to be But we know there's a
-                better
-              </p>
-              <ul>
-                <li>
-                  <span>05</span>
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-              </ul>
-            </div>
-            <div className="review">
-              <h3>Add Review</h3>
-              <span>Your rating for this listing</span>
-              <ul>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-                <li>
-                  <i className="bx bxs-star checked" />
-                </li>
-              </ul>
-              <form>
-                <div className="form-group form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="exampleCheck59"
-                  />
-                  <label className="form-check-label" htmlFor="exampleCheck59">
-                    Save my name, email, and website in this browser for the
-                    next time I comment.
-                  </label>
-                </div>
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="form-group">
-                      <i className="bx bx-user" />
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Name*"
-                      />
-                    </div>
-                  </div>
-                  <div className="col-lg-6">
-                    <div className="form-group">
-                      <i className="bx bx-mail-send" />
-                      <input
-                        type="email"
-                        className="form-control"
-                        placeholder="Email*"
-                      />
-                    </div>
-                  </div>
-                  <div className="col-lg-12">
-                    <div className="form-group">
-                      <i className="bx bx-mail-send" />
-                      <textarea
-                        id="your-message"
-                        rows={10}
-                        className="form-control"
-                        placeholder="Write message"
-                        defaultValue={""}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-lg-12">
-                    <button type="submit" className="btn">
-                      Submit A Review
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div> */}
-          </div>
-        </div>
-        <div className="col-lg-4">
-          <div className="widget-area">
-            <div className="information widget-item">
-              <h3>Job Overview</h3>
-              <ul>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Salary:</h4>
-                  <span>$1,500 - $2,000</span>
-                </li>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Experience:</h4>
-                  <span>5 years</span>
-                </li>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Age:</h4>
-                  <span>30-35</span>
-                </li>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Gender:</h4>
-                  <span>Both</span>
-                </li>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Languages:</h4>
-                  <span>English, Hindi, Marathi</span>
-                </li>
-                <li>
-                  {/* <img src="assets/img/job-details-icon.png" alt="Details" /> */}
-                  <h4>Qualification:</h4>
-                  <span>Certificate, Associate Degree</span>
-                </li>
-              </ul>
-            </div>
-            <div className="download widget-item">
-              <a href="#">Download CV</a>
-              <a className="right" href="contact.html">
-                Contact Me
-              </a>
-            </div>
-            {/* <div className="owner">
-              <div className="top">
-                <img src="assets/img/home-one/job4.png" alt="Owner" />
-                <h3>Owner Info</h3>
-                <i className="flaticon-send" />
-                <span>Los Angeles, CA, USA</span>
-              </div>
-              <div className="information widget-item">
-                <ul>
-                  <li>
-                    <img src="assets/img/job-details-icon.png" alt="Details" />
-                    <h4>Phone</h4>
-                    <a href="tel:+34561232349987">+3456 123 234 9987</a>
-                  </li>
-                  <li>
-                    <img src="assets/img/job-details-icon.png" alt="Details" />
-                    <h4>Email</h4>
-                    <a href="/cdn-cgi/l/email-protection#82eae7eeeeedc2e8e7e1f6edace1edef">
-                      <span
-                        className="_cf_email_"
-                        data-cfemail="7d15181111123d17181e0912531e1210"
-                      >
-                        [email&nbsp;protected]
-                      </span>
-                    </a>
-                  </li>
-                  <li>
-                    <img src="assets/img/job-details-icon.png" alt="Details" />
-                    <h4>Location</h4>
-                    <a href="#" target="_blank">
-                      www.jectothemes.com
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div> */}
-            {/* <div className="similar-candidates">
-              <h4>Similar Candidates</h4>
-            </div> */}
-            <div className="candidate-item">
-              <div className="left">
-                <h3>
-                  <a href="candidate-details.html">Arielle Terry</a>
-                </h3>
-                <span>Web Developer</span>
-                <p>
-                  I’m IRanin dolor sit amet conscu adiing elitsed eusmod tempor
-                </p>
-                <ul>
-                  <li>Php</li>
-                  <li>jQuery</li>
-                  <li>WordPress</li>
-                  <li>CSS3</li>
-                  <li>HTML5</li>
-                </ul>
-                <div className="cmn-link">
-                  <a href="single-resume.html">
-                    <i className="flaticon-right-arrow one" />
-                    View Resume
-                    <i className="flaticon-right-arrow two" />
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div className="candidate-item">
-              <div className="left">
-                <h3>
-                  <a href="candidate-details.html">Alexander Max</a>
-                </h3>
-                <span>Senior UX/UI Designer</span>
-                <p>
-                  I’m Max dolor sit amet conscu adiing elitsed eusmod tempor
-                </p>
-                <ul>
-                  <li>CSS</li>
-                  <li>Creative</li>
-                  <li>Photoshop</li>
-                  <li>Illustrator</li>
-                  <li>HTML5</li>
-                </ul>
-                <div className="cmn-link">
-                  <a href="single-resume.html">
-                    <i className="flaticon-right-arrow one" />
-                    View Resume
-                    <i className="flaticon-right-arrow two" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</>
 
-  );
+      {workExp.length === 0 ? (
+        <p className="text-sm text-gray-500">No work experience added yet.</p>
+      ) : (
+        <table className="w-full border text-sm">
+          <thead className="bg-gray-100">
+            <tr>
+              <th className="p-2 border">Company</th>
+              <th className="p-2 border">Role</th>
+              <th className="p-2 border">Start Date</th>
+              <th className="p-2 border">End Date</th>
+              <th className="p-2 border">Description</th>
+              <th className="p-2 border">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {workExp.map((exp) => (
+              <tr key={exp.id}>
+                <td className="p-2 border">{exp.company}</td>
+                <td className="p-2 border">{exp.role}</td>
+                <td className="p-2 border">
+                  {new Date(exp.start_date).toLocaleDateString()}
+                </td>
+                <td className="p-2 border">
+                  {exp.end_date
+                    ? new Date(exp.end_date).toLocaleDateString()
+                    : "Present"}
+                </td>
+                <td className="p-2 border">{exp.description || "-"}</td>
+                <td className="p-2 border text-center">
+                  <button
+                    onClick={() => handleDelete(exp.id)}
+                    className="px-2 py-1 bg-red-500 text-white rounded text-xs"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {showModal && (
+        <WorkExpModal
+          userId={userId}
+          onClose={() => setShowModal(false)}
+          onSaved={handleSaved}
+        />
+      )}
+    </div>
+  );
+}
+
+function WorkExpModal({
+  userId,
+  onClose,
+  onSaved,
+}: {
+  userId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const supabase = createClient();
+  const [form, setForm] = useState({
+    company: "",
+    role: "",
+    start_date: "",
+    end_date: "",
+    description: "",
+  });
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSave = async () => {
+    const { error } = await supabase.from("work_exp").insert({
+      ...form,
+      candidate_id: userId, // ✅ ab user_id save hoga
+    });
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    onSaved();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-lg shadow-lg">
+        <h2 className="text-xl font-bold mb-4">Add Work Experience</h2>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Input label="Company" name="company" value={form.company} onChange={handleChange} />
+          <Input label="Role" name="role" value={form.role} onChange={handleChange} />
+          <Input label="Start Date" name="start_date" value={form.start_date} onChange={handleChange} type="date" />
+          <Input label="End Date" name="end_date" value={form.end_date} onChange={handleChange} type="date" />
+        </div>
+
+        <div className="mt-4">
+          <label className="text-sm text-gray-600">Description</label>
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            className="border rounded-md px-2 py-1 text-sm w-full"
+          />
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button className="px-4 py-2 bg-gray-200 rounded-md" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="px-4 py-2 bg-blue-600 text-white rounded-md"
+            onClick={handleSave}
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Input({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="text-sm text-gray-600">{label}</label>
+      <input
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        className="border rounded-md px-2 py-1 text-sm"
+      />
+    </div>
+  );
 }

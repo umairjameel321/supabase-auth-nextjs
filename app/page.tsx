@@ -4,12 +4,13 @@ import JobCard from "@/components/JobCard";
 import { jobData } from "@/components/Sample-job-data"; // adjust path as needed
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import UserNavbar from "@/components/nav/UserNavbar";
 
 export default function JobSection() {
   return (
     <>
    {/* banner */}
-   <Navbar/>
+   <UserNavbar/>
     <div className="banner-area three">
   <div className="banner-shape-three">
     <img src="assets/img/home-three/banner-main.png" alt="Shape" />

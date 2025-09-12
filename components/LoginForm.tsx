@@ -18,7 +18,7 @@ const LoginForm = () => {
 
     if (result.status === "success") {
       console.log("Login successful");
-      router.push("/");
+      router.push("/user/findwork");
       
     } else {
       setError(result.status);

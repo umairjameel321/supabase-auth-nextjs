@@ -11,7 +11,7 @@ const SignUp = async () => {
         <SignUpFormCompany />
         <div className="mt-2 flex items-center">
           <h1>Already have an account?</h1>
-          <Link className="font-bold ml-2" href="/login">
+          <Link className="font-bold ml-2" href="/company/companyLogin">
             Sign In
           </Link>
         </div>

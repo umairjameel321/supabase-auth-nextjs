@@ -21,7 +21,8 @@ const SignUpForm = () => {
     console.log(result, " data of new user")
 
     if (result.status === "success") {
-      router.push("/login");
+      alert("Check email for auth");   
+      router.push("/user/findwork");
       
     } else {
       setError(result.status);

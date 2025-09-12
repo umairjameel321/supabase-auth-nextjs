@@ -21,7 +21,8 @@ const SignUpFormCompany = () => {
     console.log(result, " data of new user")
 
     if (result.status === "success") {
-      router.push("/login");
+      alert("Check email for auth");   
+      router.push("/company/companyProfile");
       
     } else {
       setError(result.status);
@@ -29,9 +30,10 @@ const SignUpFormCompany = () => {
     setLoading(false);
   };
   return (
-    <div>
-      <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
+    <div className="container">
+      <form onSubmit={handleSubmit} className="">
         <div>
+          
           <label className="block text-sm font-medium text-gray-200">
             Username
           </label>

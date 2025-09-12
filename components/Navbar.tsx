@@ -45,10 +45,10 @@ const Navbar = () => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          {/* <Link className="text-sm text-[#181511] font-medium" href="/home">Edit</Link> */}
-          <Link className="text-sm text-[#181511] font-medium" href="/user/findwork">Find Work</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/home">Dashboard</Link>
+          {/* <Link className="text-sm text-[#181511] font-medium" href="/user/findwork">Find Work</Link> */}
           {/* <Link className="text-sm text-[#181511] font-medium" href="/company/post_job">Post a Job</Link> */}
-          <Link className="text-sm text-[#181511] font-medium" href="/company/companyRegister">Register</Link>
+          {/* <Link className="text-sm text-[#181511] font-medium" href="/company/companyRegister">Register</Link> */}
           <Link className="text-sm text-[#181511] font-medium" href="/private">About Us</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/homepagewithoutlogin">Contact Us</Link>
         </div>
@@ -76,7 +76,7 @@ const Navbar = () => {
               <Link href="/login">
                 <button className="bg-[#eda92a] px-4 h-10 text-sm font-bold rounded-lg text-[#181511]">Log In</button>
               </Link>
-              <Link href="/signup">
+              <Link href="/register">
                 <button className="bg-[#f4f3f0] px-4 h-10 text-sm font-bold rounded-lg text-[#181511]">Sign Up</button>
               </Link>
             </div>

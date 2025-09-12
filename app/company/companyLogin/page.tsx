@@ -12,10 +12,10 @@ export default function LoginPage() {
             Sign in
           </h1>
           <LoginFormCompany />
-          <LoginGithub />
+          {/* <LoginGithub /> */}
           <div className="mt-2 flex items-center">
             <h1>{`Don't have an account?`}</h1>
-            <Link className="font-bold ml-2" href="/register">
+            <Link className="font-bold ml-2" href="/company/companyRegister">
               Sign Up
             </Link>
           </div>

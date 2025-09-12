@@ -1,5 +1,5 @@
 import Footer from "@/components/Footer";
-import UserNavbar from "@/components/nav/CompanyNavbar";
+import UserNavbar from "@/components/nav/UserNavbar";
 
 export default function CompanyLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -79,7 +79,7 @@ export default function CompanyLoginPage() {
         </div>
 
         <p className="text-[#60758a] text-sm font-normal leading-normal pb-3 pt-1 px-4 text-center underline">
-          Don't have an account? <a href="/company/register" className="underline">Register your company</a>
+          Don't have an account? <a href="/company/signup" className="underline">Register your company</a>
         </p>
       </div>
     </div>

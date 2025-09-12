@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import Logout from "../Logout";
+import CLogout from "../Companylogout";
+
 import router from "next/router";
 
 const CompanyNavbar = () => {
@@ -17,6 +19,7 @@ const CompanyNavbar = () => {
         data: { user },
       } = await supabase.auth.getUser();
       setUser(user);
+      console.log(user)
     };
 
     fetchUser();
@@ -45,17 +48,17 @@ const CompanyNavbar = () => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <Link className="text-sm text-[#181511] font-medium" href="/company/companyRegister">Register</Link>
+          <Link className="text-sm text-[#181511] font-medium" href="/company/companyRegister">Dashboard</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/company/companyProfile">Profile</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/company/post_job">Post Job</Link>
           <Link className="text-sm text-[#181511] font-medium" href="/company/job-applicants">Applicants</Link>
-          <Link className="text-sm text-[#181511] font-medium" href="/company/signup">Sign up Company</Link>
+          {/* <Link className="text-sm text-[#181511] font-medium" href="/company/signup">Sign up Company</Link> */}
 
         </div>
 
         {/* Auth buttons */}
         <div className="hidden md:flex items-center gap-4">
-          {!user ? (
+          {/* {!user ? (
             <>
               <Link href="/(auth)/login">
                 <button className="bg-[#eda92a] px-4 h-10 text-sm font-bold rounded-lg text-[#181511]">Log In</button>
@@ -69,7 +72,11 @@ const CompanyNavbar = () => {
               <span className="text-sm font-medium text-[#181511]">{user.email}</span>
               <Logout />
             </div>
-          )}
+          )} */}
+          <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-[#181511]"></span>
+              <CLogout />
+            </div>
         </div>
 
         {/* Hamburger */}

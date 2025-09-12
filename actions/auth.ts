@@ -144,7 +144,8 @@ export async function signIn(formData: FormData) {
     }
 
     // Step 5: If everything is okay → success
-    revalidatePath("/", "layout");
+    // revalidatePath("/", "layout");
+    redirect("/user/findwork");
     return { status: "success", user: data.user };
   } else {
     return {
@@ -227,6 +228,21 @@ export async function signOut() {
   
   // Redirect to the home page after successful sign out
   redirect("/login");
+}
+
+export async function companysignOut() {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return { status: error?.message };
+  }
+
+  // Revalidate the path to update the session
+  revalidatePath("/","layout");
+  
+  // Redirect to the home page after successful sign out
+  redirect("/company/companyLogin");
 }
 
 export async function forgotPassword(formData: FormData) {
